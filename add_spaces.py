@@ -22,9 +22,9 @@ HS_SET = frozenset(HS)
 HS_CLASS = "[" + HS + "]"
 
 HAN_CLASS = (
-    "\u3400-\u4dbf"          # 扩展 A
-    "\u4e00-\u9fff"          # 基本区
-    "\uf900-\ufaff"          # 兼容汉字
+    "\u3400-\u4dbf"  # 扩展 A
+    "\u4e00-\u9fff"  # 基本区
+    "\uf900-\ufaff"  # 兼容汉字
     "\U00020000-\U000323af"  # 扩展 B-I
 )
 HAN_RE = re.compile(f"[{HAN_CLASS}]")
@@ -38,10 +38,10 @@ _LEADING_HS_RE = re.compile(f"^{HS_CLASS}*")
 _HEADING_PREFIX_RE = re.compile(r"^(#{1,6})(?=[^\s#])")
 _NUMBER_PREFIX_RE = re.compile(
     r"^(?:"
-    r"\(\d{1,9}\)"              # (1)
-    r"|\d{1,9}\)"               # 1)
-    r"|\d{1,9}\.(?!\d)"         # 1. （后面不能紧跟数字，避免切开小数）
-    r"|(?:\d+\.)+\d+\.?"        # 1.2 / 1.2.3 / 1.2.
+    r"\(\d{1,9}\)"  # (1)
+    r"|\d{1,9}\)"  # 1)
+    r"|\d{1,9}\.(?!\d)"  # 1. （后面不能紧跟数字，避免切开小数）
+    r"|(?:\d+\.)+\d+\.?"  # 1.2 / 1.2.3 / 1.2.
     r")"
 )
 
@@ -51,16 +51,16 @@ _WORD = f"[0-9A-Za-z{_PLACEHOLDER_CLASS}]"
 
 def _fence_closes(body: str, fence: tuple[str, int]) -> bool:
     char, length = fence
-    return re.fullmatch(
-        rf" {{0,3}}{re.escape(char)}{{{length},}}[ \t]*", body
-    ) is not None
+    return (
+        re.fullmatch(rf" {{0,3}}{re.escape(char)}{{{length},}}[ \t]*", body) is not None
+    )
 
 
 def _split_eol(line: str) -> tuple[str, str]:
     match = re.search(r"(\r\n|\r|\n)$", line)
     if match is None:
         return line, ""
-    return line[:match.start()], match.group(1)
+    return line[: match.start()], match.group(1)
 
 
 def _protect_inline_code(s: str) -> tuple[str, list[tuple[str, str]]]:
@@ -110,7 +110,7 @@ def _protect_inline_code(s: str) -> tuple[str, list[tuple[str, str]]]:
 def _add_prefix_spaces(body: str) -> str:
     """给行首缺少空格的标题、编号补一个空格。"""
     leading = _LEADING_HS_RE.match(body).group()
-    rest = body[len(leading):]
+    rest = body[len(leading) :]
     prefix = leading
 
     while rest:
@@ -118,7 +118,7 @@ def _add_prefix_spaces(body: str) -> str:
         if heading is not None:
             marker = heading.group(1)
             prefix += marker + " "
-            rest = rest[heading.end():]
+            rest = rest[heading.end() :]
             continue
 
         number = _NUMBER_PREFIX_RE.match(rest)
@@ -128,11 +128,11 @@ def _add_prefix_spaces(body: str) -> str:
                 # 编号后已经紧跟空白则不动；紧跟汉字才补空格。
                 if following not in HS_SET:
                     prefix += number.group() + " "
-                    rest = rest[number.end():]
+                    rest = rest[number.end() :]
                     continue
             elif following.isascii() and following.isalnum():
                 prefix += number.group() + " "
-                rest = rest[number.end():]
+                rest = rest[number.end() :]
                 continue
         break
 
@@ -147,9 +147,7 @@ def add_spaces_line(body: str) -> str:
     protected = re.sub(rf"({_HAN})({_WORD})", r"\1 \2", protected)
     protected = re.sub(rf"({_WORD})({_HAN})", r"\1 \2", protected)
     # 让 C++、C# 这类以符号结尾的词也能和后面的中文分开。
-    protected = re.sub(
-        rf"([A-Za-z][A-Za-z0-9]*[+#]+)({_HAN})", r"\1 \2", protected
-    )
+    protected = re.sub(rf"([A-Za-z][A-Za-z0-9]*[+#]+)({_HAN})", r"\1 \2", protected)
 
     for token, code in saved:
         protected = protected.replace(token, code)
@@ -253,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         try:
             sys.stdout.reconfigure(errors="replace")
-        except (AttributeError, ValueError):
+        except AttributeError, ValueError:
             pass
     if not args.no_stdout:
         sys.stdout.write(spaced)
@@ -263,7 +261,9 @@ def main(argv: list[str] | None = None) -> int:
     if requested_output == "-":
         return 0
 
-    destination = Path(requested_output) if requested_output else default_output_path(source)
+    destination = (
+        Path(requested_output) if requested_output else default_output_path(source)
+    )
     try:
         if destination.exists() and destination.resolve() == source.resolve():
             parser.error("输出文件不能与输入文件相同，以免覆盖原文件")

@@ -23,20 +23,15 @@ HS_SET = frozenset(HS)
 HS_CLASS = "[" + HS + "]"
 
 HAN_CLASS = (
-    "\u3400-\u4dbf"          # 扩展 A
-    "\u4e00-\u9fff"          # 基本区
-    "\uf900-\ufaff"          # 兼容汉字
+    "\u3400-\u4dbf"  # 扩展 A
+    "\u4e00-\u9fff"  # 基本区
+    "\uf900-\ufaff"  # 兼容汉字
     "\U00020000-\U000323af"  # 扩展 B-I
 )
 
 # 中日韩标点及全角标点（不含全角字母、数字）。
 CJK_PUNCT_CLASS = (
-    "\u3001-\u303f"
-    "\uff01-\uff0f"
-    "\uff1a-\uff20"
-    "\uff3b-\uff40"
-    "\uff5b-\uff65"
-    "\uffe0-\uffe6"
+    "\u3001-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65\uffe0-\uffe6"
 )
 
 _ZH_CHAR_RE = re.compile(f"[{HAN_CLASS}{CJK_PUNCT_CLASS}]")
@@ -45,12 +40,8 @@ _ZH_CHAR_RE = re.compile(f"[{HAN_CLASS}{CJK_PUNCT_CLASS}]")
 _LEADING_HS_RE = re.compile(f"{HS_CLASS}*")
 _BLOCKQUOTE_RE = re.compile(f">{HS_CLASS}*")
 _HEADING_RE = re.compile(f"#{{1,6}}{HS_CLASS}+")
-_UNORDERED_LIST_RE = re.compile(
-    f"[-+*]{HS_CLASS}+(?:\\[[ xX]\\]{HS_CLASS}+)?"
-)
-_ORDERED_LIST_RE = re.compile(
-    f"\\d{{1,9}}[.)]{HS_CLASS}+(?:\\[[ xX]\\]{HS_CLASS}+)?"
-)
+_UNORDERED_LIST_RE = re.compile(f"[-+*]{HS_CLASS}+(?:\\[[ xX]\\]{HS_CLASS}+)?")
+_ORDERED_LIST_RE = re.compile(f"\\d{{1,9}}[.)]{HS_CLASS}+(?:\\[[ xX]\\]{HS_CLASS}+)?")
 _SECTION_NUMBER_RE = re.compile(f"\\d+(?:\\.\\d+)+\\.?{HS_CLASS}+")
 _PAREN_NUMBER_RE = re.compile(f"\\(\\d{{1,9}}\\){HS_CLASS}+")
 
@@ -106,7 +97,7 @@ def _chinese_quote_positions(s: str) -> set[int]:
         if right is not None:
             around.append(right)
 
-        in_chinese_context = any(_is_zh(ch) for ch in s[start + 1:end])
+        in_chinese_context = any(_is_zh(ch) for ch in s[start + 1 : end])
         if not in_chinese_context:
             in_chinese_context = any(_is_zh(ch) for _, ch in around)
         if not in_chinese_context:
@@ -235,14 +226,14 @@ def _split_eol(line: str) -> tuple[str, str]:
     match = re.search(r"(\r\n|\r|\n)$", line)
     if match is None:
         return line, ""
-    return line[:match.start()], match.group(1)
+    return line[: match.start()], match.group(1)
 
 
 def _fence_closes(body: str, fence: tuple[str, int]) -> bool:
     char, length = fence
-    return re.fullmatch(
-        rf" {{0,3}}{re.escape(char)}{{{length},}}[ \t]*", body
-    ) is not None
+    return (
+        re.fullmatch(rf" {{0,3}}{re.escape(char)}{{{length},}}[ \t]*", body) is not None
+    )
 
 
 def clean_text(text: str) -> str:
@@ -342,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         try:
             sys.stdout.reconfigure(errors="replace")
-        except (AttributeError, ValueError):
+        except AttributeError, ValueError:
             pass
     if not args.no_stdout:
         sys.stdout.write(cleaned)
@@ -352,7 +343,9 @@ def main(argv: list[str] | None = None) -> int:
     if requested_output == "-":
         return 0
 
-    destination = Path(requested_output) if requested_output else default_output_path(source)
+    destination = (
+        Path(requested_output) if requested_output else default_output_path(source)
+    )
     try:
         if destination.exists() and destination.resolve() == source.resolve():
             parser.error("输出文件不能与输入文件相同，以免覆盖原文件")
