@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>中文空格整理器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="中文空格整理器首页"><span class="brand-mark">字</span><span>中文空格整理器</span></a>
+      <span class="local-note"><span class="status-dot"></span>在浏览器本地处理</span>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow">TEXT TOOLKIT <span>／</span> 01</div>
+      <h1>让文字，恰好好读。</h1>
+      <p>整理中文与英文之间的空格，也能一键清理多余空白。</p>
+    </section>
+
+    <section class="workspace" aria-label="文本编辑器">
+      <article class="pane">
+        <div class="pane-head"><div><span class="step">01</span><h2>原文</h2></div><label class="file-button" for="file-input">↑ <span>选择文件</span></label><input id="file-input" type="file" accept=".txt,.md,.markdown,.csv,.log,.json,.html,.css,.js,.py,text/*"></div>
+        <textarea id="source" spellcheck="false" placeholder="在这里粘贴或输入文本…" aria-label="原文"></textarea>
+        <div class="pane-foot"><span id="source-count">0 字符</span><button class="text-button" id="clear">清空</button></div>
+      </article>
+
+      <div class="action-rail">
+        <button class="action-button add" id="add" title="在中英文之间补空格"><span>＋</span><b>补空格</b></button>
+        <button class="action-button clean" id="clean" title="清理中文旁边多余空格"><span>−</span><b>去多余</b></button>
+        <div class="history-buttons"><button id="undo" aria-label="撤回" title="撤回 (Ctrl+Z)">↶</button><button id="redo" aria-label="重做" title="重做 (Ctrl+Y)">↷</button></div>
+        <span class="rail-caption">选择操作</span>
+      </div>
+
+      <article class="pane output-pane">
+        <div class="pane-head"><div><span class="step">02</span><h2>整理结果</h2></div><div class="result-actions"><button class="small-button" id="copy">复制</button><button class="small-button primary" id="download">↓ 导出</button></div></div>
+        <textarea id="result" spellcheck="false" placeholder="整理后的结果会显示在这里，也可以直接编辑…" aria-label="整理结果"></textarea>
+        <div class="pane-foot"><span id="result-count">0 字符</span><span class="editable-hint">结果可直接编辑</span></div>
+      </article>
+    </section>
+    <footer><span>支持 Markdown 文本 · 保留代码块与行内代码</span><span>SPACE / HAN</span></footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

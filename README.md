@@ -2,6 +2,12 @@
 
 处理中文文本空格的两个命令行小工具：`add_spaces.py` 在中文与西文之间补空格，`clean_spaces.py` 清理中文旁边多余的空格。两者都只生成处理后的副本，不修改原文件。
 
+## 网页版
+
+仓库根目录包含可直接部署到 GitHub Pages 的网页工具。支持粘贴或选择文本文件、补空格、清理多余空格、编辑两侧文本、撤回/重做、复制结果和导出为文本文件。所有处理都在浏览器本地完成。
+
+部署方式：在 GitHub 仓库 **Settings → Pages → Build and deployment** 中，将来源设为 **Deploy from a branch**，选择 `main` 分支和 `/(root)` 目录并保存。发布后打开 GitHub Pages 提供的网址即可。
+
 ## 功能
 
 ### add_spaces.py
